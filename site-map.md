@@ -1,8 +1,7 @@
 # Site map
 
 The plan for this site, and the ledger of a migration when there was an
-old site. The AI fills it (the `pages` skill, or `migrate-site` for a site
-replaced page for page); the build reads nothing from it, but `npm run
+old site. The AI fills it; the build reads nothing from it, but `npm run
 check` holds the pages and the redirect table to it.
 
 ## Decisions
@@ -13,8 +12,7 @@ check` holds the pages and the redirect table to it.
 
 ## The reader
 
-The five questions every page answers to (the `pages` skill, from its
-`industries.md`):
+The five questions every page answers to:
 
 - **The visitor's doubt:** to fill
 - **What is bought:** to fill

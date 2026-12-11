@@ -9,7 +9,7 @@
 // name texts, quotes and the texting box use, set in the CRM's Settings,
 // Business) lacks, from this site's notes: the name and address
 // (public/business.md) and, once the site has its address, its privacy and
-// terms pages (legal/). Only what is empty: the row is the owner's.
+// terms pages (the paths src/offer.ts names). Only what is empty: the row is the owner's.
 //
 // Without DATABASE_URL (this shell's or ~/.env's) it says so and
 // exits 0: a site with no database is a site of pages.
@@ -22,7 +22,7 @@ import type { Db } from "../src/data/db";
 import { businessOf, saveBusiness, type Business } from "../src/data/business";
 import { applySchema } from "../src/data/migrate";
 import { fromPool } from "../src/data/pg";
-import { FORMS } from "../src/offer";
+import { FORMS, offer } from "../src/offer";
 import { start } from "./lib.mjs";
 
 /** data first (the business, email opt-outs), then forms: a booking and a payment name a submission. */
@@ -49,11 +49,8 @@ async function fromNotes(): Promise<Partial<Business>> {
   const b = content?.facts.business;
   if (!site || !b) return {};
   const origin = /^https:\/\//.test(site.url) ? new URL(site.url).origin : null;
-  const page = (re: RegExp) => {
-    const l = content.legal.find((x) => re.test(x.path) || re.test(x.title));
-    return origin && l ? `${origin}${l.path}` : undefined;
-  };
-  return { name: b.name, address: site.contact.address || undefined, privacyUrl: page(/privacy/i), termsUrl: page(/terms/i) };
+  const page = (path: string) => (origin ? `${origin}${path}` : undefined);
+  return { name: b.name, address: site.contact.address || undefined, privacyUrl: page(offer.privacy), termsUrl: page(offer.terms) };
 }
 
 /** Fill the business row's empty parts from the notes; what differs is said, never changed. What it did, in lines. */

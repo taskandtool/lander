@@ -26,7 +26,7 @@ The site never reads these files at runtime. They are the AI's input.
 
 ## What the AI sets from them
 
-Two files, in this order, whenever the brand changes:
+These, in this order, whenever the brand changes:
 
 1. **`design/system.yaml`**: the colours from `visual-identity.md` assigned
    to *roles* (which brand colour is the accent, the night ground, the
@@ -34,9 +34,10 @@ Two files, in this order, whenever the brand changes:
    `styles/theme.css` and `DESIGN.md`. A brand colour that fails 4.5:1 as
    text gets a different role; `npm run check:design` measures the
    pairs.
-2. **`src/site.ts`**: the tagline, description, locale and logo file,
-   from `positioning.md` and `visual-identity.md`. The name, contact
-   details and social links come from `public/business.md`, and the fonts' link
+2. **`src/offer.ts`**: the business's name, phone, locations and `logo`,
+   the address of a file in `brand/logo/` (`/brand/logo/<file>`; empty
+   sets the name as text). `src/site.ts` has the locale and the real
+   domain. The fonts' link comes
    from the record (`npm run apply-design` writes `src/fonts.ts`; self-hosted
    fonts go in `static/fonts/` with `@font-face` in `styles/input.css`).
 

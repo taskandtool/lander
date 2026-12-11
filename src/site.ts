@@ -1,9 +1,8 @@
-// What the whole site knows about itself. The AI writes the literals below
-// from the brand notes (positioning.md for the lines, the logo from
-// brand/logo/; BRAND.md); the fonts come from design/system.yaml through
+// What the whole site knows about itself. The landers' words and the logo
+// are in src/offer.ts; the fonts come from design/system.yaml through
 // src/fonts.ts. The name, contact details,
 // hours, and social links come from the `business` note in public/ when it
-// has them (FACTS.md), so the footer never carries a second copy of a fact.
+// has them (FACTS.md).
 // Edge-safe: no filesystem, no Node built-ins.
 import { content } from "./content";
 import { offer, STEPPED } from "./offer";
@@ -31,9 +30,8 @@ const addr = business.address && typeof business.address === "object" ? business
 const addressLine = [addr.street, addr.locality, addr.region, addr.postal_code].filter(Boolean).join(", ");
 
 export const site = {
-  /** The business name as it should appear: header, <title>, footer. */
+  /** The business name in <title> and page descriptions; the landers print offer.business. */
   name: business.name || offer.business,
-  tagline: "",
   description: STEPPED.lede,
   locale: "en",
   /** The canonical origin (https://example.com) once the site has one; the
@@ -48,8 +46,6 @@ export const site = {
     hours,
   },
   social: (Array.isArray(business.same_as) ? Object.fromEntries(business.same_as.map((u: string) => [hostLabel(u), u])) : {}) as Record<string, string>,
-  /** A file under brand/logo/, served at /brand/logo/<file>; empty sets the name as text. */
-  logo: { file: "", alt: "" },
   /** Analytics and verification IDs carried over from the old site (the
    *  inventory's `tracking`), rendered by the layout. Empty = nothing rendered. */
   tracking: { ga4: "", metaPixel: "", searchConsole: "" },
@@ -69,12 +65,6 @@ function hostLabel(u: string) {
   } catch {
     return u;
   }
-}
-
-/** The URL of the logo file, or null when the name is set as text. */
-export function logoUrl(): string | null {
-  const file = site.logo.file;
-  return file ? `/brand/logo/${file.replace(/^\/?(brand\/)?(logo\/)?/, "")}` : null;
 }
 
 /** A page's <title>. */

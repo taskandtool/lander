@@ -15,7 +15,7 @@ On a phone and a laptop, without scrolling: the rating, the headline, what they 
 
 - **Headline:** what they get, in the words of the ad they clicked. One plain sentence with one accent phrase.
 - **Rating:** the real score and count, from where they can check it.
-- **Checks:** four at most, each something they'd otherwise worry about. Put the guarantee last.
+- **Checks:** four at most, each something they'd otherwise worry about. Lead with the guarantee.
 - **Picture or video:** the real business doing the work, if the owner has it. Stock only until then.
 - **Phone number:** always in the header. Some people will only call.
 
@@ -28,14 +28,14 @@ On a phone and a laptop, without scrolling: the rating, the headline, what they 
 
 ## Below the first screen
 
-In this order unless the offer says otherwise: reviews, photos of the work, prices, the guarantee, FAQ, and a footer with the areas served and the privacy and terms pages. End
-each section with a button to `#quote`. Cut a section with nothing real to say.
+In this order unless the offer says otherwise: reviews, prices, photos of the work, the guarantee, FAQ, and a footer with the areas served and the privacy and terms pages. Repeat
+the button to `#quote` down the page. Cut a section with nothing real to say.
 
 ## Proof
 
-Use every real review, rating, badge and photo there is, and never invent one.
+Use every review, rating, badge and photo the business has.
 
 ## After launch
 
-- Name each ad as its folder in Marketing, with `utm_campaign={{campaign.name}}&utm_content={{ad.name}}`. The report matches leads to spend by these names.
+- Name each ad in Ads Manager as its folder, with `utm_source=facebook&utm_medium=paid&utm_campaign={{campaign.name}}&utm_term={{adset.name}}&utm_content={{ad.name}}`. The report matches leads to spend by these names.
 - Sending leads on: `forms` skill. Ad costs and a client CRM's statuses each morning: `reports` skill's `references/daily-numbers.md`.

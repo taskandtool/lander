@@ -2,15 +2,18 @@
 // question. ButtonPage has a button in the hero that goes down to the whole form, lower on the page. Each campaign's
 // page is a StepPage with its own headline. Words and pictures come from src/offer.ts.
 import type { Child } from "hono/jsx";
-import { offer, type Campaign } from "./offer";
+import { FORMS, offer, type Campaign } from "./offer";
 import type { LegalPage } from "./legal";
+
+/** The one action, worded as the form's own button, everywhere it is offered. */
+const ACTION = FORMS[0].submit_label;
 
 const wrap = "mx-auto max-w-wide px-5 sm:px-8";
 const cta = "inline-flex min-h-14 items-center justify-center rounded-control bg-gold px-8 font-display text-2xl font-semibold uppercase text-ink no-underline transition-transform hover:-translate-y-0.5";
 /** A ticket: punched notches on both sides and a thin line just inside the edge. */
-const ticket = "relative [mask:radial-gradient(circle_0.7rem_at_0_50%,transparent_97%,#000)_left/51%_100%_no-repeat,radial-gradient(circle_0.7rem_at_100%_50%,transparent_97%,#000)_right/51%_100%_no-repeat] before:pointer-events-none before:absolute before:inset-1 before:rounded-sm before:border-[1.5px] before:border-current/55";
+const ticket = "relative [mask:radial-gradient(circle_0.7rem_at_0_50%,transparent_97%,#000)_left/51%_100%_no-repeat,radial-gradient(circle_0.7rem_at_100%_50%,transparent_97%,#000)_right/51%_100%_no-repeat] before:pointer-events-none before:absolute before:inset-1 before:rounded-control before:border-[1.5px] before:border-current/55";
 /** The hero's form is the one thing to do here: a gold frame with a light travelling round it, and an arrow down at its answers. */
-const quoteFrame = "relative isolate overflow-hidden before:absolute before:top-1/2 before:left-1/2 before:-z-20 before:aspect-square before:w-[160%] before:-translate-x-1/2 before:-translate-y-1/2 before:animate-[travel_5s_linear_infinite] before:bg-[conic-gradient(transparent_0_72%,var(--color-surface)_88%,transparent_100%)] after:absolute after:inset-[5px] after:-z-10 after:rounded-sm after:bg-surface [&_legend]:after:ml-[0.3em] [&_legend]:after:inline-block [&_legend]:after:size-[0.95em] [&_legend]:after:animate-[nudge_1.6s_ease-in-out_infinite] [&_legend]:after:rounded-full [&_legend]:after:bg-gold [&_legend]:after:bg-[url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%3E%3Cpath%20fill=%27%230e1a26%27%20d=%27M9%203h6v9h5L12%2022%204%2012h5z%27/%3E%3C/svg%3E)] [&_legend]:after:bg-[length:70%] [&_legend]:after:bg-center [&_legend]:after:bg-no-repeat [&_legend]:after:align-[-0.12em]";
+const quoteFrame = "relative isolate overflow-hidden before:absolute before:top-1/2 before:left-1/2 before:-z-20 before:aspect-square before:w-[160%] before:-translate-x-1/2 before:-translate-y-1/2 before:animate-[travel_5s_linear_infinite] before:bg-[conic-gradient(transparent_0_72%,var(--color-surface)_88%,transparent_100%)] after:absolute after:inset-[5px] after:-z-10 after:rounded-control after:bg-surface [&_legend]:after:ml-3 [&_legend]:after:inline-block [&_legend]:after:size-[0.95em] [&_legend]:after:animate-[nudge_1.6s_ease-in-out_infinite] [&_legend]:after:rounded-full [&_legend]:after:bg-gold [&_legend]:after:bg-[url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%3E%3Cpath%20fill=%27%230e1a26%27%20d=%27M9%203h6v9h5L12%2022%204%2012h5z%27/%3E%3C/svg%3E)] [&_legend]:after:bg-[length:70%] [&_legend]:after:bg-center [&_legend]:after:bg-no-repeat [&_legend]:after:align-[-0.12em]";
 /** A light passing over the button every few seconds. */
 const shine = "overflow-hidden after:pointer-events-none after:absolute after:inset-y-0 after:left-[-40%] after:w-[18%] after:-skew-x-[20deg] after:animate-[shine_4s_ease-in-out_infinite] after:bg-[linear-gradient(90deg,transparent,color-mix(in_srgb,var(--color-surface)_75%,transparent),transparent)]";
 /** A form step's controls, one row at the bottom of the card: a small chevron back on the left (the word stays for screen readers), the gold button on the right. */
@@ -128,7 +131,7 @@ const SEAL_POINTS = Array.from({ length: 48 }, (_, i) => {
 
 /** The guarantee as a stamped seal. `dark` is for a gold background, where the gold seal would vanish. */
 const GuaranteeSeal = ({ dark, class: cls = "" }: { dark?: boolean; class?: string }) => (
-  <div class={"relative flex size-32 items-center justify-center text-center font-display font-semibold uppercase lg:size-40 " + (dark ? "text-gold " : "text-ink ") + cls}>
+  <div data-lint-allow="contrast same-hue-text" class={"relative flex size-32 items-center justify-center text-center font-display font-semibold uppercase lg:size-40 " + (dark ? "text-gold " : "text-ink ") + cls}>
     <svg viewBox="0 0 100 100" aria-hidden="true" class="absolute inset-0 size-full">
       <polygon points={SEAL_POINTS} class={dark ? "fill-night" : "fill-gold"} />
       <circle cx="50" cy="50" r="40" fill="none" stroke-width="1" class={dark ? "stroke-gold" : "stroke-ink"} />
@@ -136,7 +139,7 @@ const GuaranteeSeal = ({ dark, class: cls = "" }: { dark?: boolean; class?: stri
     <div class="relative">
       <Stars class="size-2.5 lg:size-3" color={dark ? "text-gold" : "text-ink"} />
       <span class="block text-2xl leading-none lg:text-3xl">{offer.guarantee.badge[0]}</span>
-      <span class="-mx-5 mt-1 block rounded-sm bg-accent py-0.5 text-sm leading-tight text-surface lg:-mx-7 lg:text-base">{offer.guarantee.badge[1]}</span>
+      <span class="-mx-5 mt-1 block rounded-control bg-accent py-0.5 text-sm leading-tight text-surface lg:-mx-7 lg:text-base">{offer.guarantee.badge[1]}</span>
     </div>
   </div>
 );
@@ -144,7 +147,7 @@ const GuaranteeSeal = ({ dark, class: cls = "" }: { dark?: boolean; class?: stri
 const HeroMedia = ({ c }: { c: Campaign }) => (
   <div class="relative">
     <img src={c.hero.image} alt={c.hero.alt} class="aspect-[4/3] w-full rounded-card border-4 border-surface object-cover" fetchpriority="high" />
-    <GuaranteeSeal class="absolute! -bottom-4 -right-1 rotate-12 lg:-right-6" />
+    <GuaranteeSeal class="absolute! -bottom-4 -right-1 rotate-12 lg:-right-4" />
   </div>
 );
 
@@ -187,7 +190,7 @@ function ButtonHero({ c }: { c: Campaign }) {
           <div>
             <p class="max-w-xl text-lede text-night-ink-2">{c.lede}</p>
             <Checks dark class="mt-6" />
-            <div class="mt-7 flex flex-wrap items-center gap-4"><a href="#quote" class={cta}>Get my free estimate</a> <a href={offer.phoneHref} class="font-display text-2xl font-semibold text-night-ink no-underline hover:text-gold">or call {offer.phone}</a></div>
+            <div class="mt-7 flex flex-wrap items-center gap-4"><a href="#quote" class={cta}>{ACTION}</a> <a href={offer.phoneHref} class="font-display text-2xl font-semibold text-night-ink no-underline hover:text-gold">or call {offer.phone}</a></div>
             <Rating class="mt-6 text-night-ink lg:hidden" />
           </div>
           <HeroMedia c={c} />
@@ -218,7 +221,7 @@ function FormBand({ form }: { form: Child }) {
 }
 
 const CallInstead = () => (
-  <a href={offer.phoneHref} class={cta}>Call {offer.phone} for your free estimate</a>
+  <a href={offer.phoneHref} class={cta}>Call {offer.phone} to book</a>
 );
 
 const Numbers = () => (
@@ -341,7 +344,7 @@ function Services() {
                 <div class="flex flex-1 flex-col p-5">
                   <h3 class="font-display text-3xl font-semibold uppercase">{s.title}</h3>
                   <p class="mt-2 flex-1 text-ink-2">{s.text}</p>
-                  <span class="mt-4 font-display text-2xl font-semibold uppercase text-accent group-hover:underline">Get a free quote →</span>
+                  <span class="mt-4 font-display text-2xl font-semibold uppercase text-accent group-hover:underline">{ACTION} →</span>
                 </div>
               </a>
             </li>
@@ -356,7 +359,7 @@ function Reviews() {
   return (
     <section class="bg-night py-14 text-night-ink sm:py-20">
       <div class={wrap}>
-        <h2 class="text-center font-display text-section uppercase">Hear from our customers</h2>
+        <h2 class="text-center font-display text-section uppercase">{offer.rating.count} customers rated us {offer.rating.score} on {offer.rating.where}</h2>
         <Rating class="mt-3 justify-center" />
         <ul class="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
           {offer.reviews.map((r) => (
@@ -408,7 +411,7 @@ function Guarantee({ call }: { call?: boolean }) {
           <h2 class="font-display text-section uppercase">{offer.guarantee.title}</h2>
           <p class="mt-3 max-w-2xl text-lg font-medium">{offer.guarantee.text}</p>
         </div>
-        <a href={call ? offer.phoneHref : "#quote"} class="inline-flex min-h-14 items-center justify-center whitespace-nowrap rounded-control bg-night px-8 font-display text-2xl font-semibold uppercase text-night-ink no-underline">{call ? offer.phone : "Get my free estimate"}</a>
+        <a href={call ? offer.phoneHref : "#quote"} class="inline-flex min-h-14 items-center justify-center whitespace-nowrap rounded-control bg-night px-8 font-display text-2xl font-semibold uppercase text-night-ink no-underline">{call ? offer.phone : ACTION}</a>
       </div>
     </section>
   );
@@ -446,7 +449,7 @@ const LastCall = () => (
   <section class="bg-panel py-14 sm:py-20">
     <div class={wrap + " max-w-3xl text-center"}>
       <Coupon class="mx-auto max-w-3xl" />
-      <a href="#quote" class={cta + " mt-7"}>Get my free estimate</a>
+      <a href="#quote" class={cta + " mt-7"}>{ACTION}</a>
     </div>
   </section>
 );
@@ -497,7 +500,7 @@ export function LanderFooter() {
           <p class="mt-2"><a href={offer.phoneHref} class="font-semibold text-night-ink no-underline hover:underline">{offer.phone}</a></p>
         </div>
         <div>
-          <h2 class="text-label font-semibold text-night-ink-2">Our locations</h2>
+          <h2 class="text-label font-semibold text-night-ink-2">Where to find us</h2>
           <ul class="mt-2 grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
             {offer.locations.map((l) => (
               <li>

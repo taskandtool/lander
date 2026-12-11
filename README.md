@@ -11,7 +11,7 @@ see what the leads cost in a report.
 It's made to run on Task & Tool. Each app there has its own computer for
 your AI agent. The project has a Postgres database for leads. The agent uses
 the skills and scripts in this repo to write your offer, the pages and their
-Facebook ads. It checks each one before you see it. The pages are built with
+Facebook ads. It checks each page before you see it. The pages are built with
 Hono and Tailwind.
 
 ## Get started
@@ -44,18 +44,14 @@ Visitors can fill in the form with JavaScript off.
 
 ### The agent writes your ads
 
-Ask the agent for ideas. It works out angles from your brand notes, your
-competitors and what customers say. Then it makes a test set of nine ads:
-three ideas in three formats each. Each ad is a folder in `creatives/` with
-its copy, pictures and landing page. The agent writes that page's headline
+Ask the agent for ads. It reads the lander each ad sends people to and
+writes ads that match its offer, proof and guarantee. Each ad has its own idea and is a folder in `creatives/` with
+its copy and pictures. The agent writes that page's headline
 to repeat the ad's hook.
 
-The agent starts from your own photos. It can also make a picture for an ad.
-The agent lists each fact used in an ad in `claims.md` with its source.
-Before you see a set, the agent checks each ad's text limits, its claims and
-its landing page. Then it sends you each ad as it will look in the feed. It
-works from sheets in `specs/` with the sizes and text limits for Meta,
-Google, TikTok, LinkedIn, Pinterest and YouTube.
+The agent starts from your own photos and can also make a picture. It
+writes organic social posts the same way. Every fact in an ad comes from
+your notes. Then it sends you each ad as it will look in the feed.
 
 <p>
   <img src="https://taskandtool.com/images/marketing/marlow-ad-strategy-call.webp" width="300" alt="Marlow Coaching's Facebook ad for a free 30-minute strategy call">
@@ -65,7 +61,7 @@ Google, TikTok, LinkedIn, Pinterest and YouTube.
 ### Every lead is saved with the ad it came from
 
 When you post an ad in Ads Manager, give it its folder's name and the URL
-parameters in `AGENTS.md`. Each lead is then saved with its campaign, ad set
+parameters in the `lander` skill. Each lead is then saved with its campaign, ad set
 and ad, its UTM tags and the click id from Facebook, Google, Microsoft or
 TikTok. The form has a hidden bot trap.
 
@@ -111,23 +107,21 @@ it finds. The check has five parts:
 |---|---|
 | Code | Type errors, test failures and build errors |
 | Facts | Notes with compile errors and proof missing from the page |
-| Copy | Numbers and quotes that aren't in your notes, and AI-sounding wording |
+| Copy | AI-sounding wording. It also lists the numbers and quotes that aren't in your notes |
 | Design | Low contrast, small text and sideways scrolling on a phone |
 | SEO | Missing titles, descriptions and alt text, and broken links |
 
 ### Skills in this repo
 
 A skill is a set of instructions the agent loads for a task. This repo has
-16:
+14:
 
 | Skill | Used for |
 |---|---|
 | `lander` | Writing a landing page, from the offer to the proof and the form |
-| `ad-ideas` | Turning your brand and research into ranked ideas for ads |
-| `ad` | Making an ad to one platform's specs and checking it |
-| `copywriting` | Writing an ad's hook and fitting its words to the platform |
+| `ads` | Ads for one page: the hook, the copy that matches its offer, and each ad's picture |
+| `social-post` | Organic posts and carousels, and this week's post when there is no news |
 | `research` | Looking at competitors' sites and ads and at what customers say |
-| `results` | Reading your ad and search numbers and writing a monthly report |
 | `brand` | Gathering your business facts and your look from your site, files or chat |
 | `writing` `tropes` | Writing in the owner's voice and spotting machine-sounding phrases |
 | `forms` `booking` `payments` `admin` `customers` `reports` `data` | Forms, bookings, Stripe payments, the admin page, customer records, the lead report and their shared database code |
@@ -155,27 +149,25 @@ this repo, change what you like, and start a new app from your fork on Task
 & Tool. You can also copy its skills from `.claude/skills/` into another
 repo.
 
-At first the app is for a made-up business, Example Auto Detailing. Its
-legal pages, address and reviews are placeholders. The agent replaces them
-with yours in `src/offer.ts` and `src/legal.ts`.
+The app starts as a complete example business, Harborline Auto Detailing, a
+made-up mobile car detailer. To make it yours, the agent replaces
+`src/offer.ts`, `src/legal.ts`, the photos and the design tokens.
 
 ## What's in the repo
 
 ```
 src/              the app: the landers, forms, admin pages and lead report
 src/offer.ts      what the landers say: the offer, proof, campaigns and questions
-creatives/        one folder per ad: its copy, pictures and landing page
-claims.md         every fact an ad may state, with its source
-research/         approved hooks, and the agent's research once it runs
-specs/            each ad platform's sizes and text limits
+creatives/        one folder per ad: its copy and pictures
+research/         the agent's research, once it runs
 brand/            notes on the brand: voice, audience, look and logo
 public/           the fact notes the pages are written from
 design/           the design system
 styles/           the Tailwind theme, compiled from the design system
 static/           images and other files served as they are
-scripts/          the build, the checks, the ad checks and previews, forms and reports
+scripts/          the build, the checks, forms and reports
 test/             the tests
-.claude/skills/   the 16 skills
+.claude/skills/   the 14 skills
 AGENTS.md         what the agent reads first
 .taskandtool/     setup for an install on Task & Tool
 starter-app.json  what the app needs and its chat suggestions
@@ -192,8 +184,8 @@ Postgres database. For `/admin`, set `ADMIN_DEV_USER` to an email.
 - `npm run check`: the five checks. `npm test`: the tests.
 - `node scripts/forms.mjs list`: the forms and what people sent.
 - `node scripts/reports.mjs summary`: the lead report's figures.
-- `python3 scripts/check.py`: the ad checks. `python3 scripts/preview.py
-  <folder>`: one ad as it will look in the feed.
+- `python3 .claude/skills/social-post/social_mockup.py <folder>`: one ad as
+  it will look in the feed.
 - `npm run deploy` (Task & Tool only): build the landers and publish them to
   production.
 

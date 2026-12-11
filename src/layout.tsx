@@ -19,6 +19,12 @@ export function Layout({ page, bare, children }: { page: Page; bare?: boolean; c
         <meta property="og:title" content={pageTitle(page)} />
         <meta property="og:description" content={page.description} />
         <meta property="og:type" content="website" />
+        {page.image && site.url ? (
+          <>
+            <meta property="og:image" content={canonicalUrl(page.image) ?? ""} />
+            <meta name="twitter:card" content="summary_large_image" />
+          </>
+        ) : null}
         {googleFontsUrl ? (
           <>
             <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -26,6 +32,9 @@ export function Layout({ page, bare, children }: { page: Page; bare?: boolean; c
             <link rel="stylesheet" href={googleFontsUrl} />
           </>
         ) : null}
+        {/* Motion: the stylesheet holds arrivals back only while data-js is on the root, so a page without the script is whole. */}
+        <script>{raw(`document.documentElement.dataset.js=""`)}</script>
+        <script src="/motion.js" defer onerror="delete document.documentElement.dataset.js" />
         <link rel="stylesheet" href="/site.css" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         {page.canonical !== false && canonicalUrl(page.path) ? <link rel="canonical" href={canonicalUrl(page.path)!} /> : null}

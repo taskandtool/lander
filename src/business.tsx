@@ -169,11 +169,14 @@ business.use("/forms/*", needsDb);
 const lander = (c: Campaign, Page: typeof StepPage, key: string) => business.get(c.path, async (ctx) => {
   const form = hasDb(ctx) ? await embedForm(ctx, getDb(ctx), key, { textConsent: offer.textConsent }).catch((e) => (console.error("lander form:", e), null)) : null;
   ctx.header("Cache-Control", "no-store");
-  return ctx.html(render({ path: c.path, title: offer.business, description: c.lede }, <Page c={c} form={form} />));
+  return ctx.html(render({ path: c.path, title: offer.business, description: c.lede, image: c.share }, <Page c={c} form={form} />));
 });
 lander(STEPPED, StepPage, offer.forms.stepped);
 lander(BUTTON, ButtonPage, offer.forms.allAtOnce);
 for (const c of CAMPAIGNS) lander(c, StepPage, offer.forms.stepped);
+
+/** The pages rendered per visit: the sitemap lists them and `npm run check` reads them. */
+export const live: string[] = [STEPPED.path, BUTTON.path, ...CAMPAIGNS.map((c) => c.path), offer.privacy, offer.terms];
 
 business.get(offer.privacy, (c) => c.html(render({ path: offer.privacy, title: LEGAL.privacy.title, description: `How ${offer.business} handles your information.` }, <LegalDoc doc={LEGAL.privacy} />)));
 business.get(offer.terms, (c) => c.html(render({ path: offer.terms, title: LEGAL.terms.title, description: `The terms of ${offer.business}'s text messages.` }, <LegalDoc doc={LEGAL.terms} />)));

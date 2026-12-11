@@ -39,13 +39,13 @@ export function projectFindings({ built = true } = {}) {
   // to either is lost on the next compile, so it is a finding here
   const record = readRecord();
   const unfilled = Object.values(record.identity ?? {}).filter((v) => String(v).startsWith("to fill")).length;
-  if (unfilled) notes.push(`${RECORD}'s identity has ${unfilled} line(s) still to fill; the design skill fills them when the site grows`);
+  if (unfilled) notes.push(`${RECORD}'s identity has ${unfilled} line(s) still to fill for this business`);
   const recordProblems = problems(record);
   for (const p of recordProblems) push("", `${RECORD}: ${p}`);
   if (!recordProblems.length) {
-    if (theme !== themeCss(record)) push("", `${THEME} does not match ${RECORD}: change the record and run npm run system`);
-    if (!existsSync(FONTS) || readFileSync(FONTS, "utf8") !== fontsTs(record)) push("", `${FONTS} does not match ${RECORD}: run npm run system`);
-    if (readFileSync(DESIGN, "utf8") !== designMd(record)) push("", `${DESIGN} does not match ${RECORD}: change the record and run npm run system`);
+    if (theme !== themeCss(record)) push("", `${THEME} does not match ${RECORD}: change the record and run npm run apply-design`);
+    if (!existsSync(FONTS) || readFileSync(FONTS, "utf8") !== fontsTs(record)) push("", `${FONTS} does not match ${RECORD}: run npm run apply-design`);
+    if (readFileSync(DESIGN, "utf8") !== designMd(record)) push("", `${DESIGN} does not match ${RECORD}: change the record and run npm run apply-design`);
   }
 
   // contrast of the role pairs the layout and components use (WCAG 2.x)

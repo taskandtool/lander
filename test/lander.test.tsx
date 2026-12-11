@@ -40,3 +40,8 @@ test("both forms ask for texting consent, which is never ticked or required", ()
   for (const f of FORMS) assert.equal(f.follow_up, true, f.key);
   assert.match(offer.textConsent, /not required to give this authorization/);
 });
+
+test("the sitemap lists the landers, which are rendered per visit and so are no file of the build's", async () => {
+  const xml = await (await app.request("/sitemap.xml")).text();
+  for (const c of [STEPPED, BUTTON, ...CAMPAIGNS]) assert.ok(xml.includes(`<loc>${c.path}</loc>`), c.path);
+});

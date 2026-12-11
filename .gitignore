@@ -25,5 +25,5 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 
-# Drawn by scripts/preview.py
-creatives/*/preview.html
+# Drawn by the social-post skill's social_mockup.py
+creatives/*/mockup.html

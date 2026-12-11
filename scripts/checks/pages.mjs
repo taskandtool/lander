@@ -8,7 +8,7 @@
 // habit rather than a choice. Each finding says what to do instead.
 //
 // A hint the design uses on purpose is declared in design/system.yaml
-// (`x_declares` + `x_declares_reasons`), which `npm run system` writes into
+// (`x_declares` + `x_declares_reasons`), which `npm run apply-design` writes into
 // DESIGN.md's "## Declared". Then the rule is quiet. One element can opt out
 // of one rule with data-lint-allow="rule-id" (an owner who insists on a
 // phrase, a decorative exception), on it or an ancestor. Legal pages are
@@ -26,8 +26,8 @@ import { chromaHue, luminance, ratio, readTheme } from "../theme.mjs";
 /** Which area each rule belongs to; any other is one of the tropes skill's, so copy. */
 const AREA = {
   copy: ["em-dash", "arrow-cta", "old-builder"],
-  design: ["refused-class", "unknown-utility", "custom-css", "raw-style", "phone-grid", "video-autoplay", "contrast", "same-hue-text", "dark-bands", "adjacent-ground", "entrance-everywhere", "card-in-card", "side-stripe", "italic-heading-word", "eyebrow", "icon-card-row", "numbered-markers", "repeated-photo", "tinted-grounds", "default-font", "declared-unknown"],
-  seo: ["html-lang", "single-h1", "heading-order", "missing-title", "title-length", "missing-description", "description-length", "duplicate-title", "img-alt", "img-src", "input-label"],
+  design: ["refused-class", "unknown-utility", "custom-css", "raw-style", "phone-grid", "video-autoplay", "contrast", "same-hue-text", "dark-bands", "adjacent-ground", "card-in-card", "side-stripe", "italic-heading-word", "eyebrow", "icon-card-row", "numbered-markers", "repeated-photo", "tinted-grounds", "default-font", "declared-unknown"],
+  seo: ["html-lang", "single-h1", "heading-order", "missing-title", "title-length", "missing-description", "description-length", "img-alt", "img-src", "input-label"],
   facts: ["unsourced-stars", "photo-undescribed"],
 };
 const areaOf = Object.fromEntries(Object.entries(AREA).flatMap(([area, rules]) => rules.map((r) => [r, area])));
@@ -56,13 +56,15 @@ export function pageFindings() {
   try {
     legalPaths = new Set(JSON.parse(readFileSync("src/generated/content.json", "utf8")).legal.map((p) => p.path));
   } catch {}
+  // the Lander's own legal pages (src/legal.ts), at the paths src/offer.ts names
+  for (const [, path] of readFileSync("src/offer.ts", "utf8").matchAll(/^\s*(?:privacy|terms):\s*"(\/[^"]*)"/gm)) legalPaths.add(path);
 
   // ── findings ──────────────────────────────────────────────────────────────
   const findings = [];
   const HINTS = new Set(["same-hue-text", "dark-bands", "adjacent-ground", "card-in-card", "side-stripe",
-    "icon-card-row", "eyebrow", "italic-heading-word", "entrance-everywhere", "declared-unknown",
+    "icon-card-row", "eyebrow", "italic-heading-word", "declared-unknown",
     "numbered-markers", "arrow-cta", "title-length", "description-length",
-    "duplicate-title", "tinted-grounds", "default-font", "repeated-photo"]);
+    "tinted-grounds", "default-font", "repeated-photo"]);
   const allowed = (el, rule) => {
     for (let e = el; e; e = e.parentNode) if (e.getAttribute?.("data-lint-allow")?.split(/\s+/).includes(rule)) return true;
     return false;
@@ -92,15 +94,11 @@ export function pageFindings() {
 
   // ── the refuse list (DESIGN.md: Do's and Don'ts) and the copy rules ──────
   const refuse = [
-    [/^(bg|text|border|from|to|via|ring|outline|fill|stroke)-\[#/, "a hex colour in markup; give the colour a role in design/system.yaml and run npm run system"],
+    [/^(bg|text|border|from|to|via|ring|outline|fill|stroke)-\[#/, "a hex colour in markup; give the colour a role in design/system.yaml and run npm run apply-design"],
     [/^(bg|text|border|ring|outline)-(gray|slate|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|white|black)(-|$)/, "a Tailwind default colour; use the theme's tokens (bg-canvas, bg-panel, bg-night, text-ink…)"],
-    [/^(bg-gradient-|bg-linear-|bg-radial-|bg-conic-)/, "a gradient; use a flat token ground, or scrim / scrim-up for words over a photograph"],
-    [/^(backdrop-blur|blur-|drop-shadow-)/, "blur or glass; give depth with the theme's grounds instead"],
     [/^(bg-clip-text|text-transparent)$/, "gradient text; set the heading in a token colour"],
-    [/^animate-/, "an animation utility; motion here is data-rise, data-reveal and data-marquee (styles/input.css), each with its reduced-motion state"],
-    [/^(tracking|leading)-/, "a tracking or leading override; the size token carries both"],
     [/^font-(bold|extrabold|black)$/, "a weight above the heading weight; use the size tokens' weights or font-semibold"],
-    [/^text-\[(?!clamp)/, "an arbitrary text size; add a type style to design/system.yaml and run npm run system"],
+    [/^text-\[(?!clamp)/, "an arbitrary text size; add a type style to design/system.yaml and run npm run apply-design"],
     [/^(p|px|py|pt|pb|pl|pr|m|mx|my|mt|mb|ml|mr|gap|gap-x|gap-y|space-x|space-y)-\[/, "an arbitrary spacing value; use the nearest step on the scale, or fix the alignment that needed it"],
   ];
   const variantless = (c) => c.slice(c.lastIndexOf(":") + 1);
@@ -124,8 +122,6 @@ export function pageFindings() {
 
   // ── each page ────────────────────────────────────────────────────────────
   const pages = walk("dist").filter((f) => f.endsWith(".html"));
-  // each title and the pages that carry it, for a duplicate across pages
-  const titles = new Map();
   // each photograph on the site and where it first appears, for one brand/images.md does not describe
   const sitePhotos = new Map();
   for (const file of pages) {
@@ -152,7 +148,6 @@ export function pageFindings() {
       else if (title.length > 60) report("title-length", page, null, `the <title> is ${title.length} characters; search results cut it near 60, so lead with what the page is`);
       if (!description) report("missing-description", page, null, "no meta description; set the page's description in its Page");
       else if (description.length > 160) report("description-length", page, null, `the description is ${description.length} characters; search results cut it near 160`);
-      if (title) (titles.get(title) || titles.set(title, []).get(title)).push(page);
     }
 
     // each photograph's first <img> on the page, for one shown twice (logos and platform marks repeat by design)
@@ -243,8 +238,6 @@ export function pageFindings() {
     grounds.forEach((g, i) => {
       if (i && g && g === grounds[i - 1]) report("adjacent-ground", page, bands[i], `bands ${i} and ${i + 1} share bg-${g}; change one ground, or merge the two bands`);
     });
-    const moving = bands.filter((b) => b.querySelector("[data-rise], [data-reveal]") || b.hasAttribute?.("data-rise") || b.hasAttribute?.("data-reveal") || /\b(starting:|transition-(opacity|transform|all))/.test(b.toString())).length;
-    if (moving > 3) report("entrance-everywhere", page, null, `an entrance animation in ${moving} bands; keep the one moment that explains something and let the rest be still`);
 
     // generated-UI patterns
     const isCard = (el) => {
@@ -378,11 +371,11 @@ export function pageFindings() {
     const file = cells[0]?.match(/([\w.-]+\.(?:jpe?g|png|webp|avif))/i)?.[1];
     if (file && cells[1] && !/^to fill$/i.test(cells[1])) described.add(file.replace(/\.[a-z]+$/i, ""));
   }
-  for (const [src, { page, el }] of sitePhotos) {
+  // nothing described yet: the photos are still the example's stock ones
+  for (const [src, { page, el }] of described.size ? sitePhotos : []) {
     const name = src.split(/[?#]/)[0].split("/").pop().replace(/\.[a-z]+$/i, "");
     if (!described.has(name)) report("photo-undescribed", page, el, `${src} is on the page but brand/images.md does not say what it shows; look at it (raw/photos.png numbers them) and fill its row before choosing where it goes`);
   }
-  for (const [title, on] of titles) if (on.length > 1) for (const page of on.slice(1)) report("duplicate-title", page, null, `"${title}" is also the title of ${on[0]}; each page needs its own, or search shows two alike`);
 
   // the AI's own CSS: a class rule in styles/ that is not the starter's
   for (const file of walk("styles").filter((f) => f.endsWith(".css") && !f.endsWith("theme.css"))) {

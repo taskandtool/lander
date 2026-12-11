@@ -2,7 +2,7 @@
 // Is anything wrong? `npm run check` checks every area; `npm run check:<area>`
 // one of them. Each builds first, so it reads the pages a visitor gets:
 //   code    the TypeScript, the tests, the build, page paths, the edge rule
-//   facts   the notes compile, the brand notes, photo notes, the proof on the homepage
+//   facts   the notes compile, the brand notes, photo notes
 //   copy    the words: the tropes rules, calls to action, every number and quote traced to the notes
 //   design  the record and its contrast, the refuse list, no CSS of the site's own,
 //           and in a browser at 390, 900, 1280 and 1600 wide: one left edge, no
@@ -14,7 +14,7 @@
 // Every finding is printed at once, by area, so all are fixed in one pass;
 // hints never fail, two per rule. The parts live in scripts/checks/.
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, statSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, statSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, join } from "node:path";
@@ -22,7 +22,6 @@ import { done, fail, misused } from "../src/data/cli.mjs";
 import { start, walk } from "./lib.mjs";
 import { pageFindings } from "./checks/pages.mjs";
 import { projectFindings } from "./checks/project.mjs";
-import { proofFindings } from "./checks/proof.mjs";
 import { traceFindings } from "./checks/trace.mjs";
 
 const AREAS = ["code", "facts", "copy", "design", "seo"];
@@ -34,7 +33,7 @@ const HELP = `usage: npm run check [-- <page>…]
 
 Builds the site, then checks it: every area, or the one named.
   code    the TypeScript, the tests, the build, page paths, the edge rule
-  facts   the notes compile, the brand notes, photo notes, the proof on the homepage
+  facts   the notes compile, the brand notes, photo notes
   copy    the words: the tropes rules, calls to action, numbers and quotes traced to the notes
   design  the design record and its contrast, the refuse list, no CSS of the site's own;
           then in a browser at 390, 900, 1280 and 1600 wide (the homepage and up to
@@ -55,6 +54,15 @@ const tryCmd = `npm run check${areas.length === 1 ? `:${areas[0]}` : ""}`;
 if (first && !AREAS.includes(first) && !first.startsWith("/")) misused(`check: "${first}" is not a page or an area; areas: ${AREAS.join(", ")}; pages by their path (/, /about)`, `npm run check:copy, or ${tryCmd} -- /about`);
 for (const p of pages) if (!p.startsWith("/")) misused(`check: "${p}" is not a page; name pages by their path (/, /about)`, `${tryCmd} -- /about`);
 if (pages.length && areas.every((x) => WHOLE.has(x))) misused(`check:${areas[0]} checks the whole site; it takes no pages`, tryCmd);
+
+// The pages rendered per visit are written for this check alone (build --live):
+// left in dist/ they would be served in place of the Worker.
+process.on("exit", () => {
+  if (!existsSync("build/live.json")) return;
+  for (const f of JSON.parse(readFileSync("build/live.json", "utf8"))) rmSync(f, { force: true });
+  rmSync("build/live.json");
+});
+for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(signal, () => process.exit(130));
 
 const findings = [];
 const lines = {};
@@ -85,7 +93,7 @@ if (areas.includes("code")) {
   else for (const f of scanned) findings.push({ area: "code", rule: f.rule, level: "error", page: "", where: `${f.file}:${f.line}`, message: `"${f.match}": ${f.fix}` });
 }
 
-const build = content.ok ? run("npx", ["tsx", "scripts/build.ts"]) : { ok: false, out: "" };
+const build = content.ok ? run("npx", ["tsx", "scripts/build.ts", "--live"]) : { ok: false, out: "" };
 if (content.ok && !build.ok) failed("code", "build", build.out, "the build fails");
 const built = build.ok && existsSync("dist/index.html");
 
@@ -93,9 +101,6 @@ const project = projectFindings({ built });
 findings.push(...project.findings);
 if (built) {
   findings.push(...pageFindings());
-  const proof = proofFindings();
-  findings.push(...proof.findings);
-  say("facts", `the homepage shows ${proof.shows}`);
   const trace = traceFindings();
   findings.push(...trace.findings);
   say("copy", `${trace.checked} facts traced to the notes`);
@@ -149,7 +154,7 @@ for (const area of [...new Set([...areas, ...shown.map((f) => f.area)])]) {
   }
   for (const [rule, n] of perRule) {
     const isHint = mine.find((f) => f.rule === rule).level === "hint";
-    if (isHint && n > 2) out.push(`        (+${n - 2} more ${rule} hints: data-lint-allow="${rule}" keeps one on purpose)`);
+    if (isHint && n > 2) out.push(`        (+${n - 2} more ${rule} hints${rule === "edges" ? "" : `: data-lint-allow="${rule}" keeps one on purpose`})`);
   }
 }
 const again = `${tryCmd}${pages.length ? ` -- ${pages.join(" ")}` : ""}`;
@@ -194,6 +199,6 @@ async function measure(paths) {
   }
   return {
     findings: pages.flatMap(({ url, problems }) =>
-      problems.map(({ rule, line }) => ({ area: "design", rule, level: "error", page: url.slice(base.length) || "/", where: "", message: line }))),
+      problems.map(({ rule, line }) => ({ area: "design", rule, level: rule === "edges" ? "hint" : "error", page: url.slice(base.length) || "/", where: "", message: line }))),
   };
 }

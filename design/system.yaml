@@ -1,16 +1,12 @@
-# The website's design system, as one record. `npm run apply-design` compiles it
+# The lander's design system, as one record. `npm run apply-design` compiles it
 # into styles/theme.css (the tokens Tailwind turns into classes), DESIGN.md
-# (the readable contract) and src/fonts.ts; never edit those two by hand, `npm run check` says
-# when they no longer match this file. The shape is the design library's
-# (.claude/skills/design/references/authoring.md); this one is the working
-# default. The first homepage makes it the business's own: its tokens and
-# identity, and its layout wherever their material calls for another
-# (the design skill).
+# (the readable contract) and src/fonts.ts; never edit those by hand, `npm run check` says
+# when they no longer match this file.
 id: lander
 title: Lander
 summary: >
-  A bold, confident page: a tall headline, one teal for every action, photographs
-  everywhere, and proof above the fold.
+  A bold, direct page: a tall condensed headline, one orange button for the
+  one action, the business's photographs, and proof on the first screen.
 
 # What makes this site this site, filled when the site grows past its
 # homepage; "to fill" marks a site that is still a template.
@@ -98,72 +94,49 @@ tokens:
     wide: 80rem
   easing:
     soft: cubic-bezier(0.2, 0, 0, 1)
+    arrive: cubic-bezier(0.16, 1, 0.3, 1)
 
 sections:
   overview: >
-    A warm, quiet page where one thing is loud at a time. It opens on the
-    business's best photograph edge to edge behind the headline. The ground
-    is a warm off-white, the text a near-black with brown in it, and one
-    saturated accent does every action. Headings are large and few, so
-    hierarchy comes from size and space; colour and energy come from the
-    business's own photographs and material. `npm run check:design` flags the
-    generated-page patterns and the contrast.
+    A bold page with one job. Tall condensed uppercase headings, light and
+    dark bands in turn, and one orange button worded the same everywhere.
+    Colour and energy come from the business's own photographs.
   colors: >
-    {colors.canvas} is the page ground, {colors.surface} a card or framed
-    visual on it, {colors.panel} a tinted band, {colors.night} the dark
-    ground (the first screen without a photograph, a statement band, the
-    footer). {colors.ink} is text on light grounds, {colors.ink-2} secondary
-    text, {colors.ink-3} captions; on night, {colors.night-ink} and
-    {colors.night-ink-2}. {colors.accent} is the one action colour (buttons,
-    links in copy, the focus ring), with {colors.accent-ink} on it and
-    {colors.accent-hover} its hover. {colors.line} is a hairline,
-    {colors.line-strong} an input edge, {colors.line-on-night} a hairline on
-    night.
+    {colors.canvas} is the page ground, {colors.surface} a card on it,
+    {colors.panel} a tinted band, {colors.night} the dark ground.
+    {colors.ink} is text on light grounds, {colors.ink-2} secondary text,
+    {colors.ink-3} captions; on night, {colors.night-ink} and
+    {colors.night-ink-2}. {colors.gold} is the action colour: the button
+    to the form, with {colors.ink} on it. {colors.accent} is the brand
+    colour (the phone button, ticks, the figures band), with
+    {colors.accent-ink} on it. {colors.coupon} is the coupon. {colors.line} is a hairline,
+    {colors.line-strong} an input edge, {colors.line-on-night} a hairline
+    on night.
   typography: >
-    A display face for headings, a text face for reading.
-    {typography.display} is the page's h1, on two or three lines;
-    {typography.section} every h2; {typography.title} the h3 of a row or a
-    card; {typography.lede} the line under a heading, in {colors.ink-2};
-    {typography.copy} body text, under 70 characters a line;
-    {typography.label} metadata such as a date or a caption. Each size
-    carries its own line height and tracking.
+    {typography.display} is the page's h1; {typography.section} every h2;
+    {typography.title} the h3 of a row or a card; {typography.lede} the
+    line under a heading; {typography.copy} body text; {typography.label}
+    a caption. Each size carries its own line height and tracking.
   components: >
-    The first screen is Hero: the photograph, or a short muted video,
-    full-bleed behind the headline, one line, one action and the RatingLine;
-    with no photograph good enough, the words on {colors.night}. One primary
-    Button per section, labelled with what happens next. Cards hold
-    discrete, comparable things (a service, a person, a review); a list
-    reads better as rows. Images sit at {rounded.card}.
-    The rest are in src/components.
+    The pages are in src/lander.tsx. The first screen holds the rating, the
+    headline, the checks and the first question or a button to the form.
+    Images sit at {rounded.card}.
   layout: >
-    Every band shares one frame, max-w-wide with px-5 sm:px-8 (Section does
-    this), so the header, sections and footer start on one left edge;
-    reading text narrows to max-w-content. Sections take py-section, and a
-    heading sits mt-lead above what it introduces. Photographs run edge to
-    edge where they are the point: the first screen's always, when the
-    business has one, chosen by looking at them (brand/images.md). Add a
-    section whenever the material has something a visitor would look for:
-    a gallery, the team, the process, the area served. Compose each from its
-    content, so a sequence, a comparison and a story look different and no
-    two neighbours share a shape. One section is the peak; the rest are
-    quieter.
+    Bands run full width, their content inside max-w-wide with px-5
+    sm:px-8; the coupon, the figures and the reading columns sit centred.
+    Cut a band with nothing real to say.
   elevation_and_depth: >
-    Mostly flat. A card or framed visual that should feel like an object
-    gets a {colors.line} edge and {shadows.lift}; a menu or dialog sits on
-    {colors.surface} with {shadows.lift}; the team's admin cards get
+    Mostly flat. A card that should feel like an object gets a
+    {colors.line} edge and {shadows.lift}; the team's admin cards get
     {shadows.card}.
   motion: >
-    The first screen's words rise in once (data-rise), and one or two later
-    bands as they come into view (data-reveal); a long row of reviews or
-    logos may run as a marquee (data-marquee). Hover and focus take 150ms
-    with {easing.soft}. Reduced motion shows the finished page
-    (styles/input.css).
+    The form's frame, its arrow and its button's shine loop to draw the
+    eye; nothing else moves on its own. Hover and focus take 150ms with
+    {easing.soft}. data-rise and data-reveal are there for arrivals
+    (styles/input.css, static/motion.js).
   responsive_behavior: >
-    Phone and desktop are two compositions of the same content. Type is
-    fluid, so headings need no phone sizes. Below 1024px a split stacks,
-    text first unless the visual is the point; cards go to one column below
-    640px. The header stays one row; past four links the rest go into a
-    menu.
+    Type is fluid, so headings need no phone sizes. Below 1024px a split
+    stacks, text first.
   dos_and_donts:
     do:
       - rule: "Spend boldness in one place per page."
@@ -173,17 +146,20 @@ sections:
     dont:
       - rule: "Don't default to a centred hero over a glow, three feature cards, pricing, an FAQ and a final call to action whatever the content."
         why: "It is the generated-page template; a visitor has seen it a hundred times and it says nothing about this business."
-      - rule: "Don't use gradients, blur, glass or glow to make up for a weak idea."
+      - rule: "Don't use blur, glass or glow to make up for a weak idea."
         why: "Effects date fast and hide that the section has nothing to show."
-      - rule: "Don't put a form beside the first headline, or a small label above the headline or above every heading."
-        why: "Both are the generated-page look; the first screen's job is the photograph and the promise."
+      - rule: "Don't put a small label above the headline or above every heading."
+        why: "It is the generated-page look; the first screen's job is the photograph and the promise."
       - rule: "Don't reach for cream with a soft serif, or Inter with Playfair, by default."
-        why: "They are what generated sites pick; the type and colour come from the business or a library record."
+        why: "They are what generated sites pick; the type and colour come from the business."
       - rule: "Don't leave a section that would fit another business with the logo swapped."
         why: "It tells the visitor nothing about this one; their own facts, photographs and proof do."
   known_gaps: >
-    No layout rules per kind of content: those come with the site's own
-    system when it grows past the homepage.
+    None recorded.
 
-x_declares: []
-x_declares_reasons: {}
+x_declares: [icon-card-row, arrow-cta, default-font]
+x_declares_reasons:
+  icon-card-row: "The services are a choice between three, so they are three cards alike."
+  arrow-cta: "Each service card's link carries an arrow to show it goes on to the form."
+  default-font: "Inter is the plain reading face under Oswald's headings."
+

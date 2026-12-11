@@ -4,17 +4,20 @@
 // <script> or <style>) and pulls out the facts a reader takes on trust:
 // phone numbers, emails, prices, percentages, years, counts with a noun
 // ("25 years", "1,204 Google reviews") and quoted words (<blockquote>, <q>).
-// Each must be in public/, brand/, design/briefs/, posts/ or legal/: a phone
+// Each must be in src/offer.ts, src/legal.ts or the notes (public/, brand/,
+// design/briefs/, posts/, legal/): a phone
 // by its digits, a number by its value, a quote word for word with "…" gaps.
 // The footer's "© <this year>" is the only fact it does not ask about. One
 // element can opt out with data-lint-allow="trace" (an owner's exception).
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { parse } from "node-html-parser";
 import { walk } from "../lib.mjs";
 
 // ── the notes, as one text ────────────────────────────────────────────────
-const SOURCES = ["public", "brand", "design/briefs", "posts", "legal"];
-const FOLDERS = `${SOURCES.slice(0, -1).map((d) => `${d}/`).join(", ")} or ${SOURCES.at(-1)}/`;
+// The Lander's facts are the owner's words in src/offer.ts and src/legal.ts.
+const SOURCES = ["src/offer.ts", "src/legal.ts", "public", "brand", "design/briefs", "posts", "legal"];
+const place = (s) => (/\.\w+$/.test(s) ? s : `${s}/`);
+const FOLDERS = `${SOURCES.slice(0, -1).map(place).join(", ")} or ${place(SOURCES.at(-1))}`;
 
 /**
  * Each fact on the built pages the notes do not hold:
@@ -30,8 +33,8 @@ export function traceFindings() {
       .replace(/^.*\bsuperseded\b.*$/gim, "")
       .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1");
   const corpus = SOURCES.filter(existsSync)
-    .flatMap(walk)
-    .filter((f) => /\.(md|ya?ml)$/.test(f) && !/(^|\/)README\.md$/.test(f))
+    .flatMap((s) => (statSync(s).isDirectory() ? walk(s) : [s]))
+    .filter((f) => /\.(md|ya?ml|ts)$/.test(f) && !/(^|\/)README\.md$/.test(f))
     .map(note)
     .join("\n");
   const lower = corpus.toLowerCase();

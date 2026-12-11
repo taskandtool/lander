@@ -35,8 +35,8 @@ import { Section } from "./admin/detail";
 import { ButtonPage, FocusPage, LegalDoc, StepPage, ThanksPage } from "./lander";
 import { LEGAL } from "./legal";
 import { BUTTON, CAMPAIGNS, offer, STEPPED, type Campaign } from "./offer";
+import serviceZips from "./service-zips.json";
 import { LeadReportBody, loadLeadReport, ReportPeriods, reportQuery } from "./reports/leads";
-import { addDays as addReportDays, todayIn as reportToday } from "./reports/sql";
 import { site } from "./site";
 import { unsubscribeRoutes } from "./data/unsubscribe";
 import { textingBox } from "./forms/consent";
@@ -190,6 +190,8 @@ business.route(
     // Answering the first question on the lander can be one quick click.
     minFillMs: 1000,
     adminPath: "/admin/leads",
+    // The business's service area; while the list is empty every ZIP is taken.
+    serviceZips,
     steps: {
       booking: bookingStep(getDb, { source: SOURCE, domain: DOMAIN }),
       payment: paymentStep(getDb, (c) => stripeFrom(envOf(c)), { source: SOURCE, connected: (c) => stripeConnected(envOf(c)) }),
@@ -273,14 +275,13 @@ admin.use("*", async (c, next) =>
 );
 admin.get("/", (c) => c.redirect(LEADS));
 admin.get("/reports", async (c) => {
-  const { days, by, filter } = reportQuery((k) => c.req.query(k));
-  const last = reportToday(site.timeZone);
-  const report = await loadLeadReport(getDb(c), { period: { from: addReportDays(last, 1 - days), to: last }, zone: site.timeZone, currency: offer.currency, filter });
+  const ask = reportQuery((k) => c.req.query(k), site.timeZone);
+  const report = await loadLeadReport(getDb(c), { period: ask.period, zone: site.timeZone, currency: offer.currency, filter: ask.filter });
   return c.html(
     AdminFrame({
       title: "Reports", current: "/admin/reports", user: c.get("user"),
-      actions: <ReportPeriods base="/admin/reports" days={days} by={by} filter={filter} />,
-      children: <LeadReportBody report={report} base="/admin/reports" scripts="/reports.js" days={days} by={by} termLabel="Ad set" setupNotes={false} />,
+      actions: <ReportPeriods base="/admin/reports" ask={ask} zone={site.timeZone} />,
+      children: <LeadReportBody report={report} base="/admin/reports" scripts="/reports.js" when={ask.when} by={ask.by} termLabel="Ad set" setupNotes={false} />,
     }),
   );
 });

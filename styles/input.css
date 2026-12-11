@@ -5,6 +5,11 @@
 /* Only the site's own source is scanned for class names. */
 @source "../src";
 
+/* Headings and buttons take their case from the record (tokens.case.heading): as written, or capitals. */
+@utility case-heading {
+  text-transform: var(--case-heading);
+}
+
 /* The form's frame, its arrow and the button's shine move; the rest of them is Tailwind, in src/lander.tsx. */
 @keyframes travel {
   to { rotate: 360deg; }

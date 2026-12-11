@@ -9,7 +9,7 @@ import type { LegalPage } from "./legal";
 const ACTION = FORMS[0].submit_label;
 
 const wrap = "mx-auto max-w-wide px-5 sm:px-8";
-const cta = "inline-flex min-h-14 items-center justify-center rounded-control bg-gold px-8 font-display text-2xl font-semibold uppercase text-ink no-underline transition-transform hover:-translate-y-0.5";
+const cta = "inline-flex min-h-14 cursor-pointer items-center justify-center rounded-control bg-gold px-8 font-display text-2xl font-semibold case-heading text-ink no-underline transition-transform hover:-translate-y-0.5";
 /** A ticket: punched notches on both sides and a thin line just inside the edge. */
 const ticket = "relative [mask:radial-gradient(circle_0.7rem_at_0_50%,transparent_97%,#000)_left/51%_100%_no-repeat,radial-gradient(circle_0.7rem_at_100%_50%,transparent_97%,#000)_right/51%_100%_no-repeat] before:pointer-events-none before:absolute before:inset-1 before:rounded-control before:border-[1.5px] before:border-current/55";
 /** The hero's form is the one thing to do here: a gold frame with a light travelling round it, and an arrow down at its answers. */
@@ -21,7 +21,7 @@ const stepCard = "group/step relative [&_form>div:last-child]:min-h-14 [&_form>d
 /** A step answered by clicking has no button of its own, so this stands in for one, in the same place. */
 const stepNext = "group-not-has-[input[type=radio]]/step:hidden absolute right-4 bottom-6 sm:right-10 sm:bottom-10";
 /** The forms' own controls, made to match: heavy borders, the gold button, and the progress bar without the count. */
-const formLook = "[&_form]:max-w-none [&_label:has(:checked)]:bg-accent/5 [&_h2]:text-section [&_h2]:uppercase [&_[data-answers]_img]:h-16 lg:[&_[data-answers]_img]:h-20 [&_[data-answers]_span:has(>img)]:font-display [&_[data-answers]_span:has(>img)]:text-2xl lg:[&_[data-answers]_span:has(>img)]:text-3xl [&_[data-answers]_span:has(>img)]:uppercase [&_[data-answers]_span:has(>img)]:px-1 [&_div:has(>[role=progressbar])>p]:hidden [&_[role=progressbar]]:mt-0 [&_input]:border-2 [&_select]:border-2 [&_label:has(input[type=radio])]:border-2 [&_form_button[type=submit]:not([name])]:min-h-14 [&_form_button[type=submit]:not([name])]:bg-gold [&_form_button[type=submit]:not([name])]:font-display [&_form_button[type=submit]:not([name])]:text-2xl [&_form_button[type=submit]:not([name])]:font-semibold [&_form_button[type=submit]:not([name])]:uppercase [&_form_button[type=submit]:not([name])]:text-ink [&_legend]:text-section [&_legend]:uppercase";
+const formLook = "[&_form]:max-w-none [&_label:has(:checked)]:bg-accent/5 [&_h2]:text-section [&_h2]:case-heading [&_[data-answers]_img]:h-16 lg:[&_[data-answers]_img]:h-20 [&_[data-answers]_span:has(>img)]:font-display [&_[data-answers]_span:has(>img)]:text-2xl lg:[&_[data-answers]_span:has(>img)]:text-3xl [&_[data-answers]_span:has(>img)]:case-heading [&_[data-answers]_span:has(>img)]:px-1 [&_div:has(>[role=progressbar])>p]:hidden [&_[role=progressbar]]:mt-0 [&_input]:border-2 [&_select]:border-2 [&_label:has(input[type=radio])]:border-2 [&_form_button[type=submit]:not([name])]:min-h-14 [&_form_button[type=submit]:not([name])]:bg-gold [&_form_button[type=submit]:not([name])]:font-display [&_form_button[type=submit]:not([name])]:text-2xl [&_form_button[type=submit]:not([name])]:font-semibold [&_form_button[type=submit]:not([name])]:case-heading [&_form_button[type=submit]:not([name])]:text-ink [&_legend]:text-section [&_legend]:case-heading";
 
 const Check = ({ class: cls = "text-accent" }: { class?: string }) => (
   <svg viewBox="0 0 20 20" aria-hidden="true" class={"mt-0.5 size-5 shrink-0 " + cls} fill="currentColor">
@@ -81,21 +81,24 @@ const PhoneIcon = ({ class: cls }: { class: string }) => (
   <svg viewBox="0 0 20 20" aria-hidden="true" fill="currentColor" class={cls}><path d="M2 3.500A1.500 1.500 0 0 1 3.500 2h1.150a1.500 1.500 0 0 1 1.460 1.150l.66 2.640a1.500 1.500 0 0 1-.46 1.480l-1.020.87a10.500 10.500 0 0 0 5.560 5.560l.87-1.020a1.500 1.500 0 0 1 1.480-.46l2.640.66A1.500 1.500 0 0 1 18 14.350v1.150a2.500 2.500 0 0 1-2.500 2.500h-.5C7.820 18 2 12.180 2 5v-1.500Z" /></svg>
 );
 
-/** `quiet` is for the form's own steps, where the only loud thing should be the form. */
-export function LanderHeader({ rating = true, quiet }: { rating?: boolean; quiet?: boolean }) {
+/**
+ * `quiet` is for the form's own steps, where the only loud thing should be the form. Elsewhere the offer at the
+ * top goes to the form: `quoteHref` is "#quote" on a page that has it.
+ */
+export function LanderHeader({ rating = true, quiet, quoteHref = "/#quote" }: { rating?: boolean; quiet?: boolean; quoteHref?: string }) {
   return (
     <>
-    {quiet ? <p class="bg-gold px-3 py-2 text-center font-display text-lg font-semibold uppercase tracking-wide text-night sm:text-xl">{offer.claiming}</p> : (
-    <div class="bg-gold px-3 py-2">
-      <div class={ticket + " mx-auto flex w-fit max-w-full flex-col items-center gap-x-4 bg-accent px-5 py-1.5 text-center sm:px-7 font-display font-semibold uppercase text-surface lg:flex-row"}>
+    {quiet ? <p class="bg-gold px-3 py-2 text-center font-display text-lg font-semibold case-heading tracking-wide text-night sm:text-xl">{offer.claiming}</p> : (
+    <a href={quoteHref} class="block bg-gold px-3 py-2 no-underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-night">
+      <div class={ticket + " mx-auto flex w-fit max-w-full flex-col items-center gap-x-4 bg-accent px-5 py-1.5 text-center sm:px-7 font-display font-semibold case-heading text-surface lg:flex-row"}>
         <p class="whitespace-nowrap text-[clamp(1.25rem,6vw,1.5rem)] sm:text-3xl">{offer.coupon.offer}</p>
         <p class="whitespace-nowrap text-[clamp(0.85rem,4.2vw,1rem)] sm:text-xl">{offer.coupon.plus}</p>
       </div>
-    </div>
+    </a>
     )}
     <header class="border-b border-line bg-surface">
       <div class={wrap + " flex min-h-16 items-center justify-between gap-3 py-2"}>
-        <a href="/" class="flex min-w-0 items-center gap-3 no-underline">{offer.logo ? <img src={offer.logo} alt={offer.business} class="h-12 w-auto sm:h-14" /> : <span class="font-display text-2xl font-semibold uppercase text-ink">{offer.business}</span>}</a>
+        <a href="/" class="flex min-w-0 items-center gap-3 no-underline">{offer.logo ? <img src={offer.logo} alt={offer.business} class="h-12 w-auto sm:h-14" /> : <span class="truncate font-display text-2xl font-semibold case-heading text-ink">{offer.business}</span>}</a>
         <div class="flex items-center gap-5">
           {rating ? <Rating class="hidden lg:flex" /> : null}
           <a href={offer.phoneHref} class={quiet ? "inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap font-semibold text-ink-2 no-underline hover:text-ink" : "inline-flex min-h-12 shrink-0 items-center gap-2 whitespace-nowrap rounded-control bg-accent px-3 font-display text-xl font-semibold text-accent-ink no-underline hover:bg-accent-hover sm:px-5 sm:text-2xl"}>
@@ -110,18 +113,17 @@ export function LanderHeader({ rating = true, quiet }: { rating?: boolean; quiet
 }
 
 const Headline = ({ c }: { c: Campaign }) => (
-  <h1 class="font-display text-display uppercase text-night-ink">
+  <h1 class="font-display text-display case-heading text-night-ink">
     {c.headline.before} <span class="inline-block text-balance text-gold">{c.headline.accent}</span>{c.headline.after ? ` ${c.headline.after}` : ""}
   </h1>
 );
 
 /** The offer as a ticket, for further down the page; the top bar carries the same one, smaller. */
-const Coupon = ({ class: cls = "" }: { class?: string }) => (
-  <div class={ticket + " bg-accent px-8 py-6 text-center font-display font-semibold uppercase text-surface " + cls}>
-    <p class="text-balance text-section sm:text-display">{offer.coupon.offer}</p>
-    <p class="mt-2 text-xl sm:text-2xl">{offer.coupon.plus}</p>
-  </div>
-);
+const Coupon = ({ class: cls = "", href }: { class?: string; href?: string }) => {
+  const look = ticket + " bg-accent px-8 py-6 text-center font-display font-semibold case-heading text-surface " + cls;
+  const words = <><p class="text-balance text-section sm:text-display">{offer.coupon.offer}</p><p class="mt-2 text-xl sm:text-2xl">{offer.coupon.plus}</p></>;
+  return href ? <a href={href} class={look + " block no-underline focus-visible:outline-2 focus-visible:-outline-offset-8 focus-visible:outline-surface"}>{words}</a> : <div class={look}>{words}</div>;
+};
 
 const SEAL_POINTS = Array.from({ length: 48 }, (_, i) => {
   const r = i % 2 ? 45 : 50;
@@ -131,7 +133,7 @@ const SEAL_POINTS = Array.from({ length: 48 }, (_, i) => {
 
 /** The guarantee as a stamped seal. `dark` is for a gold background, where the gold seal would vanish. */
 const GuaranteeSeal = ({ dark, class: cls = "" }: { dark?: boolean; class?: string }) => (
-  <div data-lint-allow="contrast same-hue-text" class={"relative flex size-32 items-center justify-center text-center font-display font-semibold uppercase lg:size-40 " + (dark ? "text-gold " : "text-ink ") + cls}>
+  <div data-lint-allow="contrast same-hue-text" class={"relative flex size-32 items-center justify-center text-center font-display font-semibold case-heading lg:size-40 " + (dark ? "text-gold " : "text-ink ") + cls}>
     <svg viewBox="0 0 100 100" aria-hidden="true" class="absolute inset-0 size-full">
       <polygon points={SEAL_POINTS} class={dark ? "fill-night" : "fill-gold"} />
       <circle cx="50" cy="50" r="40" fill="none" stroke-width="1" class={dark ? "stroke-gold" : "stroke-ink"} />
@@ -206,8 +208,8 @@ function FormBand({ form }: { form: Child }) {
     <section id="quote" class="scroll-mt-4 bg-night py-14 sm:py-20">
       <div class={wrap + " grid items-center gap-x-14 gap-y-9 lg:grid-cols-2"}>
         <div class="text-night-ink">
-          <h2 class="font-display text-section uppercase">{offer.coupon.offer}</h2>
-          <p class="mt-1 font-display text-xl font-semibold uppercase text-gold">{offer.coupon.plus}</p>
+          <h2 class="font-display text-section case-heading">{offer.coupon.offer}</h2>
+          <p class="mt-1 font-display text-xl font-semibold case-heading text-gold">{offer.coupon.plus}</p>
           <p class="mt-3 max-w-md text-night-ink-2">{offer.formIntro}</p>
           <ul class="mt-6 grid gap-3">
             {offer.next.map((s) => <li class="flex gap-2.5"><Check class="text-gold" /><span>{s.title}</span></li>)}
@@ -229,12 +231,12 @@ const Numbers = () => (
     <dl class={wrap + " grid grid-cols-2 gap-6 py-8 text-center md:grid-cols-3 [&>div:last-child]:col-span-2 md:[&>div:last-child]:col-span-1"}>
       {offer.numbers.map((n) => (
         <div>
-          <dd class="flex min-h-12 items-center justify-center gap-2 whitespace-nowrap font-display text-section font-semibold uppercase sm:min-h-18 sm:gap-3 sm:text-display">
+          <dd class="flex min-h-12 items-center justify-center gap-2 whitespace-nowrap font-display text-section font-semibold case-heading sm:min-h-18 sm:gap-3 sm:text-display">
             {"mark" in n && n.mark === "google" ? <span class="grid size-9 place-items-center rounded-full bg-surface sm:size-12"><GoogleMark class="size-6 sm:size-8" /></span> : null}
             {n.value}
             {"mark" in n && n.mark === "stars" ? <Stars class="size-4 sm:size-6" /> : null}
           </dd>
-          <dt class="mt-1 font-display text-xl font-semibold uppercase">{n.label}</dt>
+          <dt class="mt-1 font-display text-xl font-semibold case-heading">{n.label}</dt>
         </div>
       ))}
     </dl>
@@ -266,7 +268,7 @@ function Problem() {
       <div class={wrap + " grid items-center gap-x-14 gap-y-8 md:grid-cols-[1fr_1.3fr]"}>
         <img src={p.image.src} alt={p.image.alt} loading="lazy" class="aspect-[4/3] w-full rounded-card object-cover md:aspect-square" />
         <div>
-          <h2 class="font-display text-section uppercase">{p.title}</h2>
+          <h2 class="font-display text-section case-heading">{p.title}</h2>
           <ul class="mt-6 grid gap-3 text-xl font-semibold">
             {p.items.map((i) => <li class="flex gap-3"><Cross /><span>{i}</span></li>)}
           </ul>
@@ -283,12 +285,12 @@ function Backing() {
     <section class="bg-night py-14 text-night-ink sm:py-20">
       <div class={wrap + " grid items-center gap-x-14 gap-y-8 lg:grid-cols-[1fr_1.25fr]"}>
         <div>
-          <h2 class="font-display text-section uppercase">{b.title}</h2>
+          <h2 class="font-display text-section case-heading">{b.title}</h2>
           <ul class="mt-7 grid gap-5">
             {b.items.map((i) => (
               <li class="flex gap-3">
                 <Check class="text-gold" />
-                <span><span class="block font-display text-2xl font-semibold uppercase">{i.title}</span> <span class="text-night-ink-2">{i.text}</span></span>
+                <span><span class="block font-display text-2xl font-semibold case-heading">{i.title}</span> <span class="text-night-ink-2">{i.text}</span></span>
               </li>
             ))}
           </ul>
@@ -305,12 +307,12 @@ function Different() {
     <section class="bg-panel py-14 sm:py-20">
       <div class={wrap + " grid items-center gap-x-14 gap-y-8 md:grid-cols-[1.3fr_1fr]"}>
         <div>
-          <h2 class="font-display text-section uppercase">{d.title}</h2>
+          <h2 class="font-display text-section case-heading">{d.title}</h2>
           <p class="mt-3 max-w-2xl text-lede text-ink">{d.lede}</p>
           <div class="mt-7 grid gap-6 sm:grid-cols-2">
             {d.columns.map((c) => (
               <div>
-                <h3 class="font-display text-3xl font-semibold uppercase">{c.title}</h3>
+                <h3 class="font-display text-3xl font-semibold case-heading">{c.title}</h3>
                 <ul class="mt-3 grid gap-2.5">
                   {c.items.map((i) => <li class="flex gap-2.5"><Check /><span>{i}</span></li>)}
                 </ul>
@@ -335,16 +337,16 @@ function Services() {
   return (
     <section class="py-14 sm:py-20">
       <div class={wrap}>
-        <h2 class="font-display text-section uppercase">{offer.servicesTitle}</h2>
+        <h2 class="font-display text-section case-heading">{offer.servicesTitle}</h2>
         <ul class="mt-8 grid gap-6 md:grid-cols-3">
           {offer.services.map((s) => (
             <li>
               <a href="#quote" data-answer={s.answer} onclick={pickAnswer} class="group flex h-full flex-col overflow-hidden rounded-card border-2 border-night bg-surface text-ink no-underline transition-transform hover:-translate-y-1">
                 <img src={s.image.src} alt={s.image.alt} loading="lazy" class="aspect-[4/3] w-full object-cover" />
                 <div class="flex flex-1 flex-col p-5">
-                  <h3 class="font-display text-3xl font-semibold uppercase">{s.title}</h3>
+                  <h3 class="font-display text-3xl font-semibold case-heading">{s.title}</h3>
                   <p class="mt-2 flex-1 text-ink-2">{s.text}</p>
-                  <span class="mt-4 font-display text-2xl font-semibold uppercase text-accent group-hover:underline">{ACTION} →</span>
+                  <span class="mt-4 font-display text-2xl font-semibold case-heading text-accent group-hover:underline">{ACTION} →</span>
                 </div>
               </a>
             </li>
@@ -359,7 +361,7 @@ function Reviews() {
   return (
     <section class="bg-night py-14 text-night-ink sm:py-20">
       <div class={wrap}>
-        <h2 class="text-center font-display text-section uppercase">{offer.rating.count} customers rated us {offer.rating.score} on {offer.rating.where}</h2>
+        <h2 class="text-center font-display text-section case-heading">{offer.rating.count} customers rated us {offer.rating.score} on {offer.rating.where}</h2>
         <Rating class="mt-3 justify-center" />
         <ul class="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
           {offer.reviews.map((r) => (
@@ -385,7 +387,7 @@ function BeforeAfter() {
   return (
     <section class="py-14 sm:py-20">
       <div class={wrap}>
-        <h2 class="font-display text-section uppercase">{offer.beforeAfterTitle}</h2>
+        <h2 class="font-display text-section case-heading">{offer.beforeAfterTitle}</h2>
         <ul class="mt-8 grid gap-8 md:grid-cols-3">
           {offer.beforeAfter.map((p) => (
             <li>
@@ -408,10 +410,10 @@ function Guarantee({ call }: { call?: boolean }) {
       <div class={wrap + " grid items-center gap-8 md:grid-cols-[auto_1fr_auto]"}>
         <GuaranteeSeal dark class="-rotate-6" />
         <div>
-          <h2 class="font-display text-section uppercase">{offer.guarantee.title}</h2>
+          <h2 class="font-display text-section case-heading">{offer.guarantee.title}</h2>
           <p class="mt-3 max-w-2xl text-lg font-medium">{offer.guarantee.text}</p>
         </div>
-        <a href={call ? offer.phoneHref : "#quote"} class="inline-flex min-h-14 items-center justify-center whitespace-nowrap rounded-control bg-night px-8 font-display text-2xl font-semibold uppercase text-night-ink no-underline">{call ? offer.phone : ACTION}</a>
+        <a href={call ? offer.phoneHref : "#quote"} class="inline-flex min-h-14 items-center justify-center whitespace-nowrap rounded-control bg-night px-8 font-display text-2xl font-semibold case-heading text-night-ink no-underline">{call ? offer.phone : ACTION}</a>
       </div>
     </section>
   );
@@ -421,7 +423,7 @@ function Faq() {
   return (
     <section class="py-14 sm:py-20">
       <div class={wrap + " max-w-3xl"}>
-        <h2 class="font-display text-section uppercase">FAQ</h2>
+        <h2 class="font-display text-section case-heading">FAQ</h2>
         <div class="mt-6 divide-y divide-line border-y border-line">
           {offer.faq.map((f) => (
             <details class="group py-4">
@@ -436,7 +438,7 @@ function Faq() {
           ))}
         </div>
         <div class="mt-9 text-center">
-          <p class="font-display text-3xl font-semibold uppercase">{offer.faqClose}</p>
+          <p class="font-display text-3xl font-semibold case-heading">{offer.faqClose}</p>
           <a href={offer.phoneHref} class={cta + " mt-4 gap-3"}><PhoneIcon class="size-6" />{offer.phone}</a>
         </div>
       </div>
@@ -448,7 +450,7 @@ function Faq() {
 const LastCall = () => (
   <section class="bg-panel py-14 sm:py-20">
     <div class={wrap + " max-w-3xl text-center"}>
-      <Coupon class="mx-auto max-w-3xl" />
+      <Coupon href="#quote" class="mx-auto max-w-3xl" />
       <a href="#quote" class={cta + " mt-7"}>{ACTION}</a>
     </div>
   </section>
@@ -527,9 +529,9 @@ export function LanderFooter() {
 export const LegalDoc = ({ doc }: { doc: LegalPage }) => (
   <main class="bg-surface py-12 sm:py-16">
     <article class="mx-auto max-w-3xl px-4">
-      <h1 class="font-display text-section uppercase">{doc.title}</h1>
+      <h1 class="font-display text-section case-heading">{doc.title}</h1>
       {doc.blocks.map((b) =>
-        b.t === "h2" ? <h2 class="mt-9 font-display text-3xl font-semibold uppercase">{b.text}</h2>
+        b.t === "h2" ? <h2 class="mt-9 font-display text-3xl font-semibold case-heading">{b.text}</h2>
         : b.t === "ul" ? <ul class="mt-4 grid list-disc gap-2 pl-6">{b.items.map((i) => <li>{i}</li>)}</ul>
         : <p class="mt-4">{linkPolicy(b.text)}</p>,
       )}
@@ -581,8 +583,8 @@ export const ThanksPage = ({ children }: { children?: Child }) => (
     <main>
       <section class="bg-night py-10 text-center text-night-ink sm:py-14">
         <div class={wrap}>
-          <div class="[&_h1]:font-display [&_h1]:text-section [&_h1]:uppercase [&_h1]:text-gold [&_p]:text-lg">{children}</div>
-          <h2 class="mx-auto mt-8 max-w-4xl font-display text-display uppercase">{offer.thanks.title}</h2>
+          <div class="[&_h1]:font-display [&_h1]:text-section [&_h1]:case-heading [&_h1]:text-gold [&_p]:text-lg">{children}</div>
+          <h2 class="mx-auto mt-8 max-w-4xl font-display text-display case-heading">{offer.thanks.title}</h2>
           <div class="mt-7"><CallNow /></div>
           <p class="mt-5 text-xl font-semibold">{offer.thanks.call}</p>
         </div>
@@ -591,7 +593,7 @@ export const ThanksPage = ({ children }: { children?: Child }) => (
       <section class="bg-panel py-14 sm:py-20">
         <div class={wrap + " grid items-center gap-x-14 gap-y-8 md:grid-cols-[1.3fr_1fr]"}>
           <div>
-            <h2 class="font-display text-section uppercase">{offer.thanks.next}</h2>
+            <h2 class="font-display text-section case-heading">{offer.thanks.next}</h2>
             <ol class="mt-6 grid gap-4">
               {offer.next.map((s) => <li class="flex gap-2.5 text-copy"><Check /><span><span class="block font-semibold">{s.title}</span> <span class="block text-ink-2">{s.text}</span></span></li>)}
             </ol>

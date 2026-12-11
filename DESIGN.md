@@ -21,7 +21,7 @@ Photography:        to fill: real photos the owner has, or a NEED line until the
 
 ## Visual Theme & Atmosphere
 
-A bold page with one job. Tall condensed uppercase headings, light and dark bands in turn, and one orange button worded the same everywhere. Colour and energy come from the business's own photographs.
+A bold page with one job. Tall condensed headings, light and dark bands in turn, and one orange button worded the same everywhere. Colour and energy come from the business's own photographs.
 
 ## Color Palette & Roles
 
@@ -41,11 +41,12 @@ A bold page with one job. Tall condensed uppercase headings, light and dark band
 | `gold` | #fb923c |
 | `coupon` | #be123c |
 | `accent-hover` | color-mix(in oklab, `accent` 85%, black) |
+| `error` | #b42318 |
 | `line` | rgb(25 22 18 / 0.14) |
 | `line-strong` | rgb(25 22 18 / 0.55) |
 | `line-on-night` | rgb(246 243 236 / 0.16) |
 
-`canvas` is the page ground, `surface` a card on it, `panel` a tinted band, `night` the dark ground. `ink` is text on light grounds, `ink-2` secondary text, `ink-3` captions; on night, `night-ink` and `night-ink-2`. `gold` is the action colour: the button to the form, with `ink` on it. `accent` is the brand colour (the phone button, ticks, the figures band), with `accent-ink` on it. `coupon` is the coupon. `line` is a hairline, `line-strong` an input edge, `line-on-night` a hairline on night.
+`canvas` is the page ground, `surface` a card on it, `panel` a tinted band, `night` the dark ground. `ink` is text on light grounds, `ink-2` secondary text, `ink-3` captions; on night, `night-ink` and `night-ink-2`. `gold` is the action colour: the button to the form, with `ink` on it. `accent` is the brand colour (the phone button, ticks, the figures band), with `accent-ink` on it. `coupon` is the coupon, `error` a form answer to fix. `line` is a hairline, `line-strong` an input edge, `line-on-night` a hairline on night.
 
 ## Typography Rules
 
@@ -58,7 +59,7 @@ A bold page with one job. Tall condensed uppercase headings, light and dark band
 | `text-copy` | Inter | 1.125rem | 1.6 |  | 400 |
 | `text-label` | Inter | 1rem | 1.4 | 0.04em | 600 |
 
-`text-display` is the page's h1; `text-section` every h2; `text-title` the h3 of a row or a card; `text-lede` the line under a heading; `text-copy` body text; `text-label` a caption. Each size carries its own line height and tracking.
+`text-display` is the page's h1; `text-section` every h2; `text-title` the h3 of a row or a card; `text-lede` the line under a heading; `text-copy` body text; `text-label` a caption. Each size carries its own line height and tracking. Headings and buttons carry case-heading, so their case is the record's `case.heading` and never a class in the markup.
 
 ## Component Stylings
 
@@ -116,11 +117,12 @@ The patterns `npm run check:design` hints at that this site uses on purpose; it 
 
 ## Agent Prompt Guide
 
-- Colours (as `bg-`, `text-`, `border-`): `canvas`, `surface`, `panel`, `night`, `ink`, `ink-2`, `ink-3`, `night-ink`, `night-ink-2`, `accent`, `accent-ink`, `gold`, `coupon`, `accent-hover`, `line`, `line-strong`, `line-on-night`.
+- Colours (as `bg-`, `text-`, `border-`): `canvas`, `surface`, `panel`, `night`, `ink`, `ink-2`, `ink-3`, `night-ink`, `night-ink-2`, `accent`, `accent-ink`, `gold`, `coupon`, `accent-hover`, `error`, `line`, `line-strong`, `line-on-night`.
 - Families: `font-display`, `font-body`. Sizes: `text-display`, `text-section`, `text-title`, `text-lede`, `text-copy`, `text-label`.
 - Edges: `rounded-control`, `rounded-card`; `shadow-lift`, `shadow-card`.
 - Spacing (with `p`, `m`, `gap` and their sides): `section`, `lead`.
 - Widths: `max-w-content`, `max-w-wide`.
+- Case: `case-heading` for a heading or a button, in place of `uppercase`; the record says none or uppercase.
 
 ## Changing the design
 

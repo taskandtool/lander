@@ -39,6 +39,7 @@ tokens:
     gold: "#fb923c"
     coupon: "#be123c"
     accent-hover: "color-mix(in oklab, {colors.accent} 85%, black)"
+    error: "#b42318"
     line: "rgb(25 22 18 / 0.14)"
     line-strong: "rgb(25 22 18 / 0.55)"
     line-on-night: "rgb(246 243 236 / 0.16)"
@@ -95,10 +96,14 @@ tokens:
   easing:
     soft: cubic-bezier(0.2, 0, 0, 1)
     arrive: cubic-bezier(0.16, 1, 0.3, 1)
+  # How headings and buttons are cased (the case-heading class): none shows
+  # them as written, uppercase sets them in capitals.
+  case:
+    heading: none
 
 sections:
   overview: >
-    A bold page with one job. Tall condensed uppercase headings, light and
+    A bold page with one job. Tall condensed headings, light and
     dark bands in turn, and one orange button worded the same everywhere.
     Colour and energy come from the business's own photographs.
   colors: >
@@ -109,7 +114,7 @@ sections:
     {colors.night-ink-2}. {colors.gold} is the action colour: the button
     to the form, with {colors.ink} on it. {colors.accent} is the brand
     colour (the phone button, ticks, the figures band), with
-    {colors.accent-ink} on it. {colors.coupon} is the coupon. {colors.line} is a hairline,
+    {colors.accent-ink} on it. {colors.coupon} is the coupon, {colors.error} a form answer to fix. {colors.line} is a hairline,
     {colors.line-strong} an input edge, {colors.line-on-night} a hairline
     on night.
   typography: >
@@ -117,6 +122,8 @@ sections:
     {typography.title} the h3 of a row or a card; {typography.lede} the
     line under a heading; {typography.copy} body text; {typography.label}
     a caption. Each size carries its own line height and tracking.
+    Headings and buttons carry case-heading, so their case is the record's
+    `case.heading` and never a class in the markup.
   components: >
     The pages are in src/lander.tsx. The first screen holds the rating, the
     headline, the checks and the first question or a button to the form.

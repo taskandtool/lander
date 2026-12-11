@@ -6,7 +6,11 @@ import type { Child } from "hono/jsx";
 import { googleFontsUrl } from "./fonts";
 import { ORIGIN_SCRIPT } from "./forms/origin";
 import { LanderFooter, LanderHeader } from "./lander";
+import { BUTTON, CAMPAIGNS, STEPPED } from "./offer";
 import { site, pageTitle, canonicalUrl, type Page } from "./site";
+
+/** The pages that hold the form, where the offer at the top goes down to it. */
+const landers = new Set([STEPPED, BUTTON, ...CAMPAIGNS].map((c) => c.path));
 
 export function Layout({ page, bare, children }: { page: Page; bare?: boolean; children?: Child }) {
   return (
@@ -53,7 +57,7 @@ export function Layout({ page, bare, children }: { page: Page; bare?: boolean; c
           Skip to content
         </a>
         <Notice />
-        {bare ? null : <LanderHeader />}
+        {bare ? null : <LanderHeader quoteHref={landers.has(page.path) ? "#quote" : "/#quote"} />}
         <main id="main" class="flex-1">{children}</main>
         {bare ? null : <LanderFooter />}
       </body>

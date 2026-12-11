@@ -16,6 +16,11 @@ test("each lander and campaign page shows its own headline, a phone number and n
   }
 });
 
+test("the closing coupon on a stepped page is a link up to its form", async () => {
+  const html = await (await app.request(STEPPED.path)).text();
+  assert.match(html, /<a href="#quote" class="[^"]*\[mask:[^"]*">/, "the ticket itself, not only the button under it");
+});
+
 test("a button page's button goes to its form, lower down the page", async () => {
   const html = await (await app.request(BUTTON.path)).text();
   assert.match(html, /href="#quote"/);

@@ -18,3 +18,9 @@ test("a page with an image has og:image at the site's address and the large card
   site.url = "";
   assert.doesNotMatch(String(<Layout page={shared} />), /og:image|twitter:card/);
 });
+
+test("the offer at the top goes to the form: down the page on a lander, to the homepage's form from any other page", () => {
+  assert.match(String(<Layout page={{ ...page, path: "/" }} />), /<a href="#quote" class="block bg-gold/);
+  assert.match(String(<Layout page={{ ...page, path: "/offer" }} />), /<a href="#quote" class="block bg-gold/);
+  assert.match(String(<Layout page={page} />), /<a href="\/#quote" class="block bg-gold/);
+});

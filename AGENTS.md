@@ -36,12 +36,14 @@ The owner's photos are in `uploads/` and `static/images/`. A page's share image 
 
 The pages are in `src/lander.tsx`. The forms are rows: `node scripts/forms.mjs show estimate`, `--help` for the rest.
 
+A service area is `src/service-zips.json`, a list of five-digit ZIPs (`["78701", "78702"]`). With any in it, the form's `zip` question takes only those; empty, it takes every ZIP.
+
 ## Commands
 
 ```bash
 npm run dev                          # the site at localhost:3000, and /admin
 node scripts/forms.mjs list          # the forms and what came in; show, save, submissions, destination-save
-node scripts/reports.mjs summary     # the lead report's figures; spend saves ad costs, outcome a lead's status
+node scripts/reports.mjs summary     # the lead report's figures; spend saves ad costs, outcome a lead's status, activity what happened to it
 npm run check                        # before showing work
 npm test
 npm run deploy
@@ -58,5 +60,5 @@ npm run deploy
 
 - A phone number and a rating at the top of every page. No menu: nothing to wander off to.
 - The form works with JavaScript off.
-- Colours, fonts and sizes are tokens: change `design/system.yaml`, then `npm run apply-design`.
+- Colours, fonts, sizes and whether headings are capitals (`case.heading`) are tokens: change `design/system.yaml`, then `npm run apply-design`.
 - Clients seeing only their report isn't built yet. `/admin` is for the team.

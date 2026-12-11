@@ -23,7 +23,7 @@ export const FONTS = "src/fonts.ts";
 const SYSTEM_FONTS = /^(ui-|system-ui|-apple-system|blinkmacsystemfont|segoe ui|sf pro|georgia|arial|helvetica|times|times new roman|verdana|tahoma|trebuchet ms|courier new|sans-serif|serif|monospace)/i;
 
 // token group in the record → the CSS variable prefix Tailwind reads
-const PREFIX = { colors: "color", typography: "text", rounded: "radius", shadows: "shadow", spacing: "spacing", containers: "container", easing: "ease" };
+const PREFIX = { colors: "color", typography: "text", rounded: "radius", shadows: "shadow", spacing: "spacing", containers: "container", easing: "ease", case: "case" };
 // Tailwind resolves max-w-<name> against --spacing-* first, so a spacing step
 // named like a size silently changes every max-w-xl on the site.
 const SIZE_NAMES = /^(3xs|2xs|xs|sm|md|lg|xl|[2-7]xl|prose|full|screen)$/;
@@ -53,6 +53,9 @@ export function problems(rec) {
   const out = [];
   const t = rec.tokens ?? {};
   for (const group of ["colors", "typography"]) if (!t[group]) out.push(`tokens.${group} is missing`);
+  // Required: a record from before this token would lose its capitals without a word.
+  if (!/^(none|uppercase)$/.test(t.case?.heading ?? "")) out.push(`tokens.case.heading is ${JSON.stringify(t.case?.heading ?? null)}; it is none (as written) or uppercase`);
+  for (const k of Object.keys(t.case ?? {})) if (k !== "heading") out.push(`tokens.case.${k}: the only case token is heading`);
   for (const style of ["display", "copy"]) if (!t.typography?.[style]?.fontFamily) out.push(`tokens.typography.${style} needs a fontFamily (it sets font-${style === "copy" ? "body" : "display"})`);
   for (const group of Object.keys(t)) if (!PREFIX[group]) out.push(`tokens.${group} is not a token group (${Object.keys(PREFIX).join(", ")})`);
   for (const k of Object.keys(t.spacing ?? {})) if (SIZE_NAMES.test(k)) out.push(`tokens.spacing.${k}: a size name would hijack max-w-${k}; name it for what it spaces`);
@@ -101,7 +104,7 @@ export function themeCss(rec) {
     ...[["lineHeight", "line-height"], ["letterSpacing", "letter-spacing"], ["fontWeight", "font-weight"]]
       .filter(([f]) => v[f] != null).map(([f, css]) => [`--text-${k}--${css}`, v[f]]),
   ]));
-  for (const group of ["rounded", "shadows", "spacing", "containers", "easing"]) {
+  for (const group of ["rounded", "shadows", "spacing", "containers", "easing", "case"]) {
     block(group, Object.entries(t[group] ?? {}).map(([k, v]) => [`--${PREFIX[group]}-${k}`, cssValue(v)]));
   }
   L.push(`}`, ``);
@@ -163,6 +166,7 @@ export function designMd(rec) {
     ...(t.rounded ? [`- Edges: ${list("rounded", (k) => `rounded-${k}`)}${t.shadows ? `; ${list("shadows", (k) => `shadow-${k}`)}` : ""}.`] : []),
     ...(t.spacing ? [`- Spacing (with \`p\`, \`m\`, \`gap\` and their sides): ${list("spacing", (k) => k)}.`] : []),
     ...(t.containers ? [`- Widths: ${list("containers", (k) => `max-w-${k}`)}.`] : []),
+    ...(t.case ? [`- Case: ${list("case", (k) => `case-${k}`)} for a heading or a button, in place of \`uppercase\`; the record says none or uppercase.`] : []),
     ``,
     `## Changing the design`, ``,
     `Edit \`${RECORD}\` and run \`npm run apply-design\`; then \`npm run check:design\`.`,
